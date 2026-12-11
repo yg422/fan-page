@@ -28,8 +28,7 @@ let subscription = null
 
 function rowPermissions(userId) {
   return [
-    Permission.read(Role.user(userId)),
-    Permission.read(Role.team(config.adminTeamId))
+    Permission.read(Role.user(userId))
   ]
 }
 
