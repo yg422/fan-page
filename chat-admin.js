@@ -1,0 +1,131 @@
+import { Client, Account, TablesDB, ID, Permission, Role, Query, Realtime, Channel } from 'https://cdn.jsdelivr.net/npm/appwrite@29.0.0/+esm'
+const cfg = window.FAN_CHAT_CONFIG
+const client = new Client().setEndpoint(cfg.endpoint).setProject(cfg.projectId)
+const account = new Account(client)
+const db = new TablesDB(client)
+const realtime = new Realtime(client)
+const loginForm = document.querySelector('#sign-in-form')
+const loginStatus = document.querySelector('#sign-in-status')
+const loginPanel = document.querySelector('#sign-in-panel')
+const inboxPanel = document.querySelector('#inbox-panel')
+const threadList = document.querySelector('#thread-list')
+const transcript = document.querySelector('#thread-messages')
+const replyForm = document.querySelector('#reply-form')
+const replyInput = document.querySelector('#reply-message')
+const replyButton = replyForm.querySelector('button')
+let activeThread = null
+let activeVisitorId = null
+let threadsSub
+let messagesSub
+const replyPermissions = (visitorId) => [
+  Permission.read(Role.user(visitorId)),
+  Permission.read(Role.team(cfg.adminTeamId))
+]
+function showError(error) {
+  loginStatus.textContent = error?.message || 'Could not load the inbox.'
+}
+function renderMessages(rows) {
+  transcript.replaceChildren()
+  rows.forEach((row) => {
+    const item = document.createElement('p')
+    item.className = `chat-message chat-${row.sender}`
+    item.textContent = row.body
+    transcript.append(item)
+  })
+  transcript.scrollTop = transcript.scrollHeight
+}
+async function loadMessages() {
+  if (!activeThread) return
+  const result = await db.listRows({
+    databaseId: cfg.databaseId,
+    tableId: cfg.messagesTableId,
+    queries: [Query.equal('threadId', [activeThread]), Query.orderAsc('$createdAt'), Query.limit(100)]
+  })
+  renderMessages(result.rows)
+}
+async function openThread(row) {
+  activeThread = row.$id
+  activeVisitorId = row.visitorUserId
+  document.querySelector('#thread-title').textContent = row.displayName || 'Visitor conversation'
+  replyInput.disabled = false
+  replyButton.disabled = false
+  await loadMessages()
+}
+async function loadThreads() {
+  const result = await db.listRows({
+    databaseId: cfg.databaseId,
+    tableId: cfg.threadsTableId,
+    queries: [Query.orderDesc('$updatedAt'), Query.limit(100)]
+  })
+  threadList.replaceChildren()
+  result.rows.forEach((row) => {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'thread-placeholder'
+    button.textContent = `${row.displayName || 'Visitor'} · ${new Date(row.$createdAt).toLocaleString()}`
+    button.addEventListener('click', () => openThread(row).catch(showError))
+    threadList.append(button)
+  })
+  if (!activeThread && result.rows[0]) await openThread(result.rows[0])
+}
+async function openInbox() {
+  try {
+    await loadThreads()
+    loginPanel.hidden = true
+    inboxPanel.hidden = false
+    threadsSub = await realtime.subscribe(
+      Channel.tablesdb(cfg.databaseId).table(cfg.threadsTableId).row(),
+      () => loadThreads().catch(showError)
+    )
+    messagesSub = await realtime.subscribe(
+      Channel.tablesdb(cfg.databaseId).table(cfg.messagesTableId).row(),
+      () => loadMessages().catch(showError)
+    )
+  } catch (error) {
+    showError(error)
+  }
+}
+account.get().then(() => openInbox()).catch(() => {})
+loginForm.addEventListener('submit', async (event) => {
+  event.preventDefault()
+  loginStatus.textContent = 'Signing in…'
+  try {
+    await account.createEmailPasswordSession({
+      email: document.querySelector('#admin-email').value.trim(),
+      password: document.querySelector('#admin-password').value
+    })
+    await openInbox()
+  } catch (error) {
+    showError(error)
+  }
+})
+replyForm.addEventListener('submit', async (event) => {
+  event.preventDefault()
+  if (!activeThread || !activeVisitorId) return
+  const body = replyInput.value.trim()
+  if (!body) return
+  replyButton.disabled = true
+  try {
+    await db.createRow({
+      databaseId: cfg.databaseId,
+      tableId: cfg.messagesTableId,
+      rowId: ID.unique(),
+      data: { threadId: activeThread, visitorUserId: activeVisitorId, sender: 'admin', body },
+      permissions: replyPermissions(activeVisitorId)
+    })
+    replyInput.value = ''
+    await loadMessages()
+  } catch (error) {
+    document.querySelector('#reply-status').textContent = error.message
+  } finally {
+    replyButton.disabled = false
+  }
+})
+document.querySelector('#sign-out').addEventListener('click', async () => {
+  await threadsSub?.unsubscribe()
+  await messagesSub?.unsubscribe()
+  await account.deleteSession({ sessionId: 'current' })
+  inboxPanel.hidden = true
+  loginPanel.hidden = false
+  activeThread = null
+})

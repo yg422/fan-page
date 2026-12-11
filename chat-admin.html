@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#202018">
+  <title>Community Q&amp;A Inbox</title>
+  <link rel="stylesheet" href="fan homepage.css">
+  <link rel="stylesheet" href="fan plans.css">
+  <style>
+    .inbox {
+      width: min(1000px, 92%);
+      margin: 50px auto;
+    }
+
+    .inbox-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 18px;
+    }
+
+    .inbox-panel {
+      min-height: 440px;
+      padding: 20px;
+      background: #f4f0e5;
+      color: #202018;
+      border-radius: 5px;
+    }
+
+    .inbox-panel h2 {
+      margin-top: 0;
+      font: 600 22px Georgia, serif;
+    }
+
+    .thread-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .thread-placeholder {
+      padding: 14px;
+      border: 1px solid #d7c8a8;
+      border-radius: 4px;
+      color: #625f54;
+      font-size: 13px;
+    }
+
+    .thread-area {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .thread-messages {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 260px;
+      padding: 14px;
+      background: #fff;
+      border: 1px solid #d7c8a8;
+      border-radius: 4px;
+    }
+
+    .reply-form {
+      display: grid;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .reply-form textarea,
+    .login-form input {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid #b9b4a5;
+      border-radius: 3px;
+      font: 14px Arial, sans-serif;
+    }
+
+    .reply-form button,
+    .login-form button {
+      justify-self: start;
+      padding: 11px 18px;
+      border: 0;
+      border-radius: 3px;
+      background: #202018;
+      color: #f4f0e5;
+      font-weight: 700;
+    }
+
+    .login-form {
+      display: grid;
+      gap: 10px;
+      max-width: 420px;
+    }
+
+    .inbox-note {
+      margin-top: 20px;
+      color: #aaa99c;
+      font-size: 12px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 650px) {
+      .inbox-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .inbox-panel {
+        min-height: unset;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <a class="logo" href="fan homepage.html"><span>✳</span> Cole Hauser World</a>
+    <a class="header-note" href="fan homepage.html">← Back to community</a>
+  </header>
+  <main class="inbox">
+    <section id="sign-in-panel" class="inbox-panel">
+      <p class="eyebrow">ADMIN ACCESS</p>
+      <h1>Sign in to your inbox</h1>
+      <form id="sign-in-form" class="login-form">
+        <label for="admin-email">Email</label>
+        <input id="admin-email" type="email" autocomplete="username" required>
+        <label for="admin-password">Password</label>
+        <input id="admin-password" type="password" autocomplete="current-password" required>
+        <button type="submit">Sign in</button>
+        <p id="sign-in-status" role="status"></p>
+      </form>
+    </section>
+    <section id="inbox-panel" hidden>
+      <div class="inbox-layout">
+        <aside class="inbox-panel">
+          <h2>Conversations</h2>
+          <div id="thread-list" class="thread-list">
+            <p class="thread-placeholder">Your community questions will appear here after Appwrite is connected.</p>
+          </div>
+        </aside>
+        <section class="inbox-panel thread-area" aria-label="Selected conversation">
+          <h2 id="thread-title">Choose a conversation</h2>
+          <div id="thread-messages" class="thread-messages" aria-live="polite"></div>
+          <form id="reply-form" class="reply-form">
+            <label for="reply-message">Reply to a general community question</label>
+            <textarea id="reply-message" rows="4" maxlength="2000" placeholder="Select a conversation first" disabled></textarea>
+            <button type="submit" disabled>Send reply</button>
+          </form>
+        </section>
+      </div>
+      <p class="inbox-note">Community questions only. Do not use this inbox to arrange payments or unverified offers.</p>
+    </section>
+  </main>
+  <script src="chat-config.js"></script>
+  <script type="module" src="chat-admin.js"></script>
+</body>
+</html>

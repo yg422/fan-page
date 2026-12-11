@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#202018">
+  <title>Buy Merchandise — Cole Hauser World</title>
+  <link rel="stylesheet" href="fan homepage.css">
+  <link rel="stylesheet" href="fan plans.css">
+</head>
+<body>
+  <header class="header">
+    <a class="logo" href="fan homepage.html"><span>✳</span> Cole Hauser World</a>
+    <a class="header-note" href="fan homepage.html">← Back home</a>
+  </header>
+  <main>
+    <section class="welcome">
+      <p class="eyebrow">OFFICIAL FAN COMMUNITY</p><h1>Fan Merchandise</h1><p class="intro">Step into the real word of true fans and purchase fan fair merchandise for your yellowstone dream fan world.</p>
+    </section>
+    <section class="plan-grid" aria-label="Buy Merchandise options">
+      <article class="plan-card">
+        <span class="plan-number">01</span>
+        <h2>Cowboy Hat</h2>
+        <h3>$350</h3><button class="view-details" type="button" aria-expanded="false">View details</button><p class="plan-note" hidden>Contact support at ripwheelermanagementdesk@gmail.com or chat live for fast response on payments</p>
+      </article>
+      <article class="plan-card">
+        <span class="plan-number">02</span>
+        <h2>Cowboy Boots</h2>
+        <h3>$603</h3><button class="view-details" type="button" aria-expanded="false">View details</button><p class="plan-note" hidden>>Contact support at ripwheelermanagementdesk@gmail.com or chat live for fast response on payments</p>
+      </article>
+      <article class="plan-card">
+        <span class="plan-number">03</span>
+        <h2>Cowboy Belt</h2>
+        <h3>$200</h3><button class="view-details" type="button" aria-expanded="false">View details</button><p class="plan-note" hidden>>Contact support at ripwheelermanagementdesk@gmail.com or chat live for fast response on payments</p>
+      </article>
+      <article class="plan-card">
+        <span class="plan-number">04</span>
+        <h2>Fan Top</h2>
+        <h3>$450</h3><button class="view-details" type="button" aria-expanded="false">View details</button><p class="plan-note" hidden>>Contact support at ripwheelermanagementdesk@gmail.com or chat live for fast response on payments</p>
+      </article>
+      <article class="plan-card">
+        <span class="plan-number">05</span>
+        <h2>Custom Fan Glasses</h2>
+        <h3>$150</h3><button class="view-details" type="button" aria-expanded="false">View details</button><p class="plan-note" hidden>>Contact support at ripwheelermanagementdesk@gmail.com or chat live for fast response on payments</p>
+      </article>
+    </section>
+  </main>
+  <footer>
+    <a class="logo" href="fan homepage.html"><span>✳</span> Cole Hauser World</a>
+    <p>Official fan community.</p>
+  </footer>
+  <script>
+    document.querySelectorAll('.view-details').forEach((button) => {
+      button.addEventListener('click', () => {
+        const note = button.nextElementSibling
+        const isOpen = button.getAttribute('aria-expanded') === 'true'
+        button.setAttribute('aria-expanded', String(!isOpen))
+        note.hidden = isOpen
+        button.textContent = isOpen ? 'View details' : 'Hide details'
+      })
+    })
+  </script></body>
+</html>
