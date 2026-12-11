@@ -44,6 +44,9 @@ async function openThread(row) {
   activeThread = row.$id
   activeVisitorId = row.visitorUserId
   document.querySelector('#thread-title').textContent = row.displayName || 'Visitor conversation'
+  threadList.querySelectorAll('.thread-item').forEach((button) => {
+    button.classList.toggle('is-active', button.dataset.threadId === activeThread)
+  })
   replyInput.disabled = false
   replyButton.disabled = false
   await loadMessages()
@@ -52,18 +55,39 @@ async function loadThreads() {
   const result = await db.listRows({
     databaseId: cfg.databaseId,
     tableId: cfg.threadsTableId,
-    queries: [Query.orderDesc('$updatedAt'), Query.limit(100)]
+    queries: [Query.orderDesc('$createdAt'), Query.limit(100)]
   })
+
   threadList.replaceChildren()
+  if (result.rows.length === 0) {
+    const empty = document.createElement('p')
+    empty.className = 'thread-empty'
+    empty.textContent = 'No conversations yet. Visitor messages will appear here.'
+    threadList.append(empty)
+    return
+  }
+
   result.rows.forEach((row) => {
     const button = document.createElement('button')
     button.type = 'button'
-    button.className = 'thread-placeholder'
-    button.textContent = `${row.displayName || 'Visitor'} · ${new Date(row.$createdAt).toLocaleString()}`
+    button.className = 'thread-item'
+    button.dataset.threadId = row.$id
+    button.classList.toggle('is-active', row.$id === activeThread)
+
+    const name = document.createElement('span')
+    name.className = 'thread-name'
+    name.textContent = row.displayName || 'Visitor'
+
+    const date = document.createElement('small')
+    date.className = 'thread-date'
+    date.textContent = new Date(row.$createdAt).toLocaleString()
+
+    button.append(name, date)
     button.addEventListener('click', () => openThread(row).catch(showError))
     threadList.append(button)
   })
-  if (!activeThread && result.rows[0]) await openThread(result.rows[0])
+
+  if (!activeThread) await openThread(result.rows[0])
 }
 async function openInbox() {
   try {

@@ -21,16 +21,38 @@ const realtime = new Realtime(client)
 const form = document.querySelector('#chat-form')
 const transcript = document.querySelector('#chat-transcript')
 const status = document.querySelector('#chat-status')
+const nameGroup = document.querySelector('#chat-name-group')
+const nameInput = document.querySelector('#chat-name')
 
 let visitor = null
+let visitorName = localStorage.getItem('fan-chat-name')?.trim() || ''
 let threadId = localStorage.getItem('fan-chat-thread')
 let subscription = null
 
-function rowPermissions(userId) {
-  return [
-    Permission.read(Role.user(userId))
-  ]
+if (visitorName) {
+  nameInput.required = false
+  nameInput.value = visitorName
+  nameGroup.hidden = true
 }
+
+function rowPermissions(userId) {
+  return [Permission.read(Role.user(userId))]
+}
+
+function rememberName(name) {
+  visitorName = name.trim()
+  if (!visitorName) return
+
+  localStorage.setItem('fan-chat-name', visitorName)
+  nameInput.required = false
+  nameInput.value = visitorName
+  nameGroup.hidden = true
+}
+
+nameInput.addEventListener('blur', () => {
+  const name = nameInput.value.trim()
+  if (name) rememberName(name)
+})
 
 function renderMessages(rows) {
   transcript.replaceChildren()
@@ -71,6 +93,21 @@ async function initializeChat() {
 
   if (!threadId) return
 
+  if (!visitorName) {
+    try {
+      const thread = await database.getRow({
+        databaseId: config.databaseId,
+        tableId: config.threadsTableId,
+        rowId: threadId
+      })
+      if (thread.displayName && thread.displayName !== 'Visitor') {
+        rememberName(thread.displayName)
+      }
+    } catch {
+      // Keep the name field available if an older thread has no readable name.
+    }
+  }
+
   await loadMessages()
   subscription = await realtime.subscribe(
     Channel.tablesdb(config.databaseId)
@@ -91,7 +128,16 @@ form.addEventListener('submit', async (event) => {
 
   const button = form.querySelector('button')
   const body = document.querySelector('#chat-message').value.trim()
+  const enteredName = nameInput.value.trim()
   if (!body || !visitor) return
+
+  if (!visitorName && !enteredName) {
+    status.textContent = 'Please enter your name before sending a message.'
+    nameInput.focus()
+    return
+  }
+
+  if (!visitorName) rememberName(enteredName)
 
   button.disabled = true
   status.textContent = 'Sending…'
@@ -103,7 +149,7 @@ form.addEventListener('submit', async (event) => {
         tableId: config.threadsTableId,
         rowId: ID.unique(),
         data: {
-          displayName: document.querySelector('#chat-name').value.trim() || 'Visitor',
+          displayName: visitorName,
           visitorUserId: visitor.$id,
           status: 'open'
         },

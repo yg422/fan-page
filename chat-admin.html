@@ -35,14 +35,38 @@
     .thread-list {
       display: grid;
       gap: 8px;
+      max-height: 560px;
+      overflow-y: auto;
     }
 
-    .thread-placeholder {
-      padding: 14px;
+    .thread-item {
+      display: grid;
+      gap: 4px;
+      width: 100%;
+      padding: 12px;
       border: 1px solid #d7c8a8;
       border-radius: 4px;
+      background: #fff;
       color: #625f54;
-      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .thread-item:hover,
+    .thread-item.is-active {
+      border-color: #94783b;
+      background: #eee4ca;
+      color: #202018;
+    }
+
+    .thread-name {
+      font-weight: 700;
+    }
+
+    .thread-date,
+    .thread-empty {
+      color: #777365;
+      font-size: 12px;
     }
 
     .thread-area {

@@ -22,8 +22,10 @@
     <section class="chat-panel" aria-label="Community conversation">
       <div id="chat-transcript" class="chat-transcript" aria-live="polite"></div>
       <form id="chat-form" class="chat-form">
-        <label for="chat-name">Your name (optional)</label>
-        <input id="chat-name" maxlength="80" autocomplete="name">
+        <div id="chat-name-group">
+          <label for="chat-name">Your name</label>
+          <input id="chat-name" maxlength="80" autocomplete="name" required>
+        </div>
         <label for="chat-message">Your message</label>
         <textarea id="chat-message" maxlength="2000" required></textarea>
         <button type="submit">Send message</button>
