@@ -17,10 +17,7 @@ let activeThread = null
 let activeVisitorId = null
 let threadsSub
 let messagesSub
-const replyPermissions = (visitorId) => [
-  Permission.read(Role.user(visitorId)),
-  Permission.read(Role.team(cfg.adminTeamId))
-]
+const replyPermissions = (visitorId) => [Permission.read(Role.user(visitorId))]
 function showError(error) {
   loginStatus.textContent = error?.message || 'Could not load the inbox.'
 }
@@ -101,10 +98,18 @@ loginForm.addEventListener('submit', async (event) => {
 })
 replyForm.addEventListener('submit', async (event) => {
   event.preventDefault()
-  if (!activeThread || !activeVisitorId) return
+  const replyStatus = document.querySelector('#reply-status')
+  if (!activeThread || !activeVisitorId) {
+    replyStatus.textContent = 'Select a conversation before replying.'
+    return
+  }
   const body = replyInput.value.trim()
-  if (!body) return
+  if (!body) {
+    replyStatus.textContent = 'Type a reply first.'
+    return
+  }
   replyButton.disabled = true
+  replyStatus.textContent = 'Sending reply…'
   try {
     await db.createRow({
       databaseId: cfg.databaseId,
@@ -115,13 +120,14 @@ replyForm.addEventListener('submit', async (event) => {
     })
     replyInput.value = ''
     await loadMessages()
+    replyStatus.textContent = 'Reply sent.'
   } catch (error) {
-    document.querySelector('#reply-status').textContent = error.message
+    replyStatus.textContent = 'Could not send reply: ' + error.message
   } finally {
     replyButton.disabled = false
   }
 })
-document.querySelector('#sign-out').addEventListener('click', async () => {
+document.querySelector('#sign-out')?.addEventListener('click', async () => {
   await threadsSub?.unsubscribe()
   await messagesSub?.unsubscribe()
   await account.deleteSession({ sessionId: 'current' })
