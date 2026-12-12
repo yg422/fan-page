@@ -1,2 +1,3 @@
 [functions]
   directory = 'netlify/functions'
+# redeploy after updating the admin user ID
