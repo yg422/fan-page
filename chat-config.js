@@ -4,5 +4,4 @@ window.FAN_CHAT_CONFIG = {
   databaseId: '6b1c0915003ceb556854',
   threadsTableId: '6b1c09320015dd286dd4',
   messagesTableId: '6b1c0975000456f79c82',
-  adminTeamId: '6b1c0f9f00197279bd74'
 }
