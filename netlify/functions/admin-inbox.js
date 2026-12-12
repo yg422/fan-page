@@ -18,8 +18,15 @@ function send(statusCode, data) {
 function rowsUrl(tableId, queries = []) {
   const url = new URL(`${ENDPOINT}/tablesdb/${DATABASE_ID}/tables/${tableId}/rows`)
   for (const query of queries) {
-    url.searchParams.append('queries[]', JSON.stringify(query))
+  const appwriteQuery = { ...query }
+
+  if (appwriteQuery.column) {
+    appwriteQuery.attribute = appwriteQuery.column
+    delete appwriteQuery.column
   }
+
+  url.searchParams.append('queries[]', JSON.stringify(appwriteQuery))
+}
   return url
 }
 
