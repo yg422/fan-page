@@ -141,21 +141,24 @@ account.get().then(() => openInbox()).catch(() => {})
 loginForm.addEventListener('submit', async (event) => {
   event.preventDefault()
   loginStatus.textContent = 'Signing in…'
+
   try {
     try {
-      await account.get()
+      await account.deleteSession({ sessionId: 'current' })
     } catch {
-      await account.createEmailPasswordSession({
-        email: document.querySelector('#admin-email').value.trim(),
-        password: document.querySelector('#admin-password').value
-      })
+      // No active session to clear.
     }
+
+    await account.createEmailPasswordSession({
+      email: document.querySelector('#admin-email').value.trim(),
+      password: document.querySelector('#admin-password').value
+    })
+
     await openInbox()
   } catch (error) {
     showError(error)
   }
 })
-
 refreshThreadsButton?.addEventListener('click', () => {
   inboxStatus.textContent = 'Refreshing conversations…'
   loadThreads().then(() => { inboxStatus.textContent = '' }).catch(showError)
