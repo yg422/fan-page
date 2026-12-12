@@ -9,6 +9,8 @@ const loginStatus = document.querySelector('#sign-in-status')
 const loginPanel = document.querySelector('#sign-in-panel')
 const inboxPanel = document.querySelector('#inbox-panel')
 const threadList = document.querySelector('#thread-list')
+const inboxStatus = document.querySelector('#inbox-status')
+const refreshThreadsButton = document.querySelector('#refresh-threads')
 const transcript = document.querySelector('#thread-messages')
 const replyForm = document.querySelector('#reply-form')
 const replyInput = document.querySelector('#reply-message')
@@ -17,9 +19,12 @@ let activeThread = null
 let activeVisitorId = null
 let threadsSub
 let messagesSub
+let refreshTimer
 const replyPermissions = (visitorId) => [Permission.read(Role.user(visitorId))]
 function showError(error) {
-  loginStatus.textContent = error?.message || 'Could not load the inbox.'
+  const message = error?.message || 'Could not load the inbox.'
+  loginStatus.textContent = message
+  if (inboxStatus) inboxStatus.textContent = message
 }
 function renderMessages(rows) {
   transcript.replaceChildren()
@@ -94,6 +99,8 @@ async function openInbox() {
     await loadThreads()
     loginPanel.hidden = true
     inboxPanel.hidden = false
+    window.clearInterval(refreshTimer)
+    refreshTimer = window.setInterval(() => loadThreads().catch(showError), 10000)
     threadsSub = await realtime.subscribe(
       Channel.tablesdb(cfg.databaseId).table(cfg.threadsTableId).row(),
       () => loadThreads().catch(showError)
@@ -151,7 +158,12 @@ replyForm.addEventListener('submit', async (event) => {
     replyButton.disabled = false
   }
 })
+refreshThreadsButton?.addEventListener('click', () => {
+  inboxStatus.textContent = 'Refreshing conversations…'
+  loadThreads().then(() => { inboxStatus.textContent = '' }).catch(showError)
+})
 document.querySelector('#sign-out')?.addEventListener('click', async () => {
+  window.clearInterval(refreshTimer)
   await threadsSub?.unsubscribe()
   await messagesSub?.unsubscribe()
   await account.deleteSession({ sessionId: 'current' })

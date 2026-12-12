@@ -39,6 +39,16 @@
       overflow-y: auto;
     }
 
+    .refresh-threads {
+      margin: 0 0 12px;
+      padding: 8px 11px;
+      border: 1px solid #b9a77e;
+      border-radius: 4px;
+      background: #fff;
+      color: #202018;
+      cursor: pointer;
+    }
+
     .thread-item {
       display: grid;
       gap: 4px;
@@ -161,6 +171,8 @@
       <div class="inbox-layout">
         <aside class="inbox-panel">
           <h2>Conversations</h2>
+          <button id="refresh-threads" class="refresh-threads" type="button">Refresh list</button>
+          <p id="inbox-status" role="status" aria-live="polite"></p>
           <div id="thread-list" class="thread-list">
             <p class="thread-placeholder">Your community questions will appear here after Appwrite is connected.</p>
           </div>
