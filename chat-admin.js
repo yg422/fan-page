@@ -131,10 +131,14 @@ loginForm.addEventListener('submit', async (event) => {
   event.preventDefault()
   loginStatus.textContent = 'Signing in…'
   try {
-    await account.createEmailPasswordSession({
-      email: document.querySelector('#admin-email').value.trim(),
-      password: document.querySelector('#admin-password').value
-    })
+    try {
+      await account.get()
+    } catch {
+      await account.createEmailPasswordSession({
+        email: document.querySelector('#admin-email').value.trim(),
+        password: document.querySelector('#admin-password').value
+      })
+    }
     await openInbox()
   } catch (error) {
     showError(error)
