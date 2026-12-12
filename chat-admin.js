@@ -20,20 +20,31 @@ let activeThread = null
 let refreshTimer
 
 async function inboxRequest(action, values = {}) {
-  const { jwt } = await account.createJWT()
-  const response = await fetch('/.netlify/functions/admin-inbox', {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      authorization: `Bearer ${jwt}`
-    },
-    body: JSON.stringify({ action, ...values })
-  })
+  let jwt
+  try {
+    ({ jwt } = await account.createJWT())
+  } catch (error) {
+    throw new Error(`Could not get an Appwrite sign-in token: ${error.message}`)
+  }
+
+  let response
+  try {
+    response = await fetch('/.netlify/functions/admin-inbox', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        authorization: `Bearer ${jwt}`
+      },
+      body: JSON.stringify({ action, ...values })
+    })
+  } catch (error) {
+    throw new Error(`Could not reach the Netlify inbox function. Check that it was deployed: ${error.message}`)
+  }
+
   const result = await response.json().catch(() => ({}))
   if (!response.ok) throw new Error(result.error || `Inbox request failed (${response.status}).`)
   return result
 }
-
 function showError(error) {
   const message = error?.message || 'Could not load the inbox.'
   loginStatus.textContent = message
